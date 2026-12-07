@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "bluefile_b3": "b3:256f3f1f96338eb7caf57b9794e957e3c3d6bc7ed90ece4f206fe5190fdad43b",
+  "manifest": {
+    "schema": 1,
+    "name": "genan",
+    "version": "0.1.0",
+    "needs": {
+      "kyohi": "^0.1.0",
+      "retsu": "^0.1.0",
+      "shomei": "^0.1.0"
+    },
+    "when": "anytime",
+    "sources": {},
+    "packages": [],
+    "runs": {},
+    "tools": [],
+    "checks": {},
+    "apps": {},
+    "catalog": null,
+    "reach": []
+  },
+  "sources": {}
+}

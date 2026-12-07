@@ -1,0 +1,7 @@
+package("genan", "0.1.0")
+
+reach([])
+
+needs("kyohi", "^0.1")
+needs("retsu", "^0.1")
+needs("shomei", "^0.1")
