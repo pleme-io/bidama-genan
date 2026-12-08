@@ -12,10 +12,10 @@ for the task ledger; `grammar_guard` is the check side of
 grammar-constrained generation — generated text that is not a spec shape
 is refused as data, never parsed hopefully.
 
-    ok?(checked(spec("greet", [invariant("idem", "same input, same answer", :test)], []))) #=> true
+    clean?(checked(spec("greet", [invariant("idem", "same input, same answer", :test)], []))) #=> true
 """
 
-use("kyohi", %i[kind refusal])
+use("kyohi", %i[clean? kind refusal])
 use("retsu", %i[first is_empty size])
 use("shomei", [:hash_message])
 
@@ -63,15 +63,6 @@ only a draft that is ok.
 """
 def checked(s)
   draft(s, refusals_of(s))
-end
-
-@doc """
-ok?: whether every invariant is checked by a known kind.
-
-    ok?(checked(spec("x", [], []))) #=> true
-"""
-def ok?(d)
-  is_empty(d.refusals)
 end
 
 @doc """
@@ -180,9 +171,9 @@ def grammar_guard(text)
   end
 end
 
-test "an empty spec checks ok and lowers to an empty paths object"
+test "an empty spec checks clean and lowers to an empty paths object"
   s = spec("empty", [], [])
-  assert ok?(checked(s)) == true
+  assert clean?(checked(s)) == true
   assert to_openapi(s)[:paths] == {}
 end
 
@@ -190,8 +181,9 @@ test "an invariant checked by an unknown kind refuses as data"
   bad = checked(spec("x", [invariant("idem", "stays put", :vibe)], []))
   assert size(bad.refusals) == 1
   assert kind(first(bad.refusals)) == :genan_check_kind
-  assert ok?(checked(spec("x", [invariant("idem", "stays put", :test)], []))) ==
-    true
+  assert clean?(
+    checked(spec("x", [invariant("idem", "stays put", :test)], []))
+  ) == true
 end
 
 test "the identity: a criterion lowers to its path, operation and response"
