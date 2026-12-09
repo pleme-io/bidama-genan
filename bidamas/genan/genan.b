@@ -19,9 +19,36 @@ use("kyohi", %i[clean? kind refusal])
 use("retsu", %i[first is_empty size])
 use("shomei", [:hash_message])
 
+@doc """
+invariant: one property a spec promises, named, stated in words, and checked
+one way: by a test, a proof or a witness.
+
+    invariant("idem", "same input, same answer", :test).check_kind #=> :test
+"""
 record invariant(name, statement, check_kind)
+
+@doc """
+criterion: one acceptance criterion of a spec: an operation on a path that
+answers with a status, and what that answer means.
+
+    criterion("/hello", :get, 200, "the greeting").status #=> 200
+"""
 record criterion(path, operation, status, description)
+
+@doc """
+spec is the one draft a factory reviews, saying why the work exists, what
+must stay true of it, and what it is held to on delivery.
+
+    spec("greet", [], []).intent #=> "greet"
+"""
 record spec(intent, invariants, acceptance)
+
+@doc """
+draft: a spec with the refusals its check found, carried as data in the
+kyohi shape; a draft with no refusals is clean.
+
+    clean?(draft(spec("x", [], []), [])) #=> true
+"""
 record draft(spec, refusals)
 
 @doc """
@@ -233,4 +260,48 @@ test "a control: the guard passes only because the shape holds; drop a field and
   stripped = json_stringify({intent: "x", acceptance: []})
   assert is_empty(grammar_guard(good)) == true
   assert is_empty(grammar_guard(stripped)) == false
+end
+
+test "a draft is clean only when it carries no refusals"
+  s = spec("x", [], [])
+  assert clean?(draft(s, [])) == true
+  assert clean?(draft(s, [refusal(:genan_shape, "no intent")])) == false
+  assert draft(s, []).spec == s
+end
+
+test "check_kinds is the closed set test, proof, witness"
+  assert check_kinds == %i[proof test witness]
+  assert member?(:vibe, check_kinds) == false
+end
+
+test "refusals_of names each invariant with a wrong kind, and none for an empty spec"
+  assert refusals_of(spec("x", [], [])) == []
+  rs = refusals_of(
+    spec(
+      "x",
+      [
+        invariant("a", "holds", :proof),
+        invariant("b", "holds", :vibe),
+        invariant("c", "holds", :hope)
+      ],
+      []
+    )
+  )
+  assert size(rs) == 2
+  assert map(kind, rs) == %i[genan_check_kind genan_check_kind]
+end
+
+test "paths_of keeps operations on one path apart and is empty for no criteria"
+  assert paths_of([]) == {}
+  ps = paths_of(
+    [
+      criterion("/hello", :get, 200, "the greeting"),
+      criterion("/hello", :post, 201, "a greeting made"),
+      criterion("/bye", :get, 200, "farewell")
+    ]
+  )
+  assert ps["/hello"][:get][:responses]["200"][:description] == "the greeting"
+  assert ps["/hello"][:post][:responses]["201"][:description] ==
+    "a greeting made"
+  assert ps["/bye"][:get][:responses]["200"][:description] == "farewell"
 end
