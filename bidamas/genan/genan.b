@@ -15,7 +15,7 @@ is refused as data, never parsed hopefully.
     clean?(checked(spec("greet", [invariant("idem", "same input, same answer", :test)], []))) #=> true
 """
 
-use("kyohi", %i[clean? kind refusal])
+use("kyohi", %i[clean? refusal])
 use("retsu", %i[first is_empty size])
 use("shomei", [:hash_message])
 
@@ -169,7 +169,7 @@ not JSON at all, or JSON without the three fields a spec holds. The
 constraint side lives in the caller; this is the check the caller runs on
 what came back.
 
-    kind(first(grammar_guard("not json"))) #=> :genan_not_json
+    first(first(grammar_guard("not json"))) #=> :genan_not_json
 """
 def grammar_guard(text)
   parsed = json_parse(text) rescue nil
@@ -207,7 +207,7 @@ end
 test "an invariant checked by an unknown kind refuses as data"
   bad = checked(spec("x", [invariant("idem", "stays put", :vibe)], []))
   assert size(bad.refusals) == 1
-  assert kind(first(bad.refusals)) == :genan_check_kind
+  assert first(first(bad.refusals)) == :genan_check_kind
   assert clean?(
     checked(spec("x", [invariant("idem", "stays put", :test)], []))
   ) == true
@@ -250,8 +250,8 @@ test "the grammar guard refuses what is not a spec and passes what is"
   good = json_stringify({intent: "x", invariants: [], acceptance: []})
   assert is_empty(grammar_guard(good)) == true
   assert size(grammar_guard("not json")) == 1
-  assert kind(first(grammar_guard("not json"))) == :genan_not_json
-  assert kind(first(grammar_guard(json_stringify({intent: "x"})))) ==
+  assert first(first(grammar_guard("not json"))) == :genan_not_json
+  assert first(first(grammar_guard(json_stringify({intent: "x"})))) ==
     :genan_shape
 end
 
@@ -288,7 +288,7 @@ test "refusals_of names each invariant with a wrong kind, and none for an empty 
     )
   )
   assert size(rs) == 2
-  assert map(kind, rs) == %i[genan_check_kind genan_check_kind]
+  assert map(kyohi::kind, rs) == %i[genan_check_kind genan_check_kind]
 end
 
 test "paths_of keeps operations on one path apart and is empty for no criteria"
