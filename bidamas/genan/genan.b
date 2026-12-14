@@ -288,7 +288,7 @@ test "refusals_of names each invariant with a wrong kind, and none for an empty 
     )
   )
   assert size(rs) == 2
-  assert map(kyohi::kind, rs) == %i[genan_check_kind genan_check_kind]
+  assert map(first, rs) == %i[genan_check_kind genan_check_kind]
 end
 
 test "paths_of keeps operations on one path apart and is empty for no criteria"
